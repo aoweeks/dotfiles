@@ -4,8 +4,28 @@ local vars = require("variables")
 local launchHere        = "SUPER + ALT"
 local variant           = "SUPER + SHIFT"
 local variantLaunchHere = "SUPER + ALT + SHIFT"
+local navToWorkspace = "SUPER + CTRL"
 local hyper             = "SUPER + CTRL + ALT + SHIFT"
 
+
+-- local function has_monitor(dir)
+--     local cur = hl.get_active_monitor()
+--     if not cur then return false end
+--     for _, m in ipairs(hl.get_monitors()) do
+--         if (dir == "l" and m.x < cur.x) or (dir == "r" and m.x > cur.x) then
+--             return true
+--         end
+--     end
+--     return false
+-- end
+-- 
+-- local function move_to_monitor(dir)
+--     return function()
+--         if has_monitor(dir) and hl.get_active_window() then
+--             hl.dispatch(hl.dsp.window.move({ monitor = dir }))
+--         end
+--     end
+-- end
 
 -- Send Shortcuts
 -- ==============
@@ -27,20 +47,38 @@ hl.bind(hyper .. " + minus", hl.dsp.pass({ window = "class:" .. vars.editor }))
 -- Fullscreen
 hl.unbind("SCROLL_LOCK")
 hl.bind("SCROLL_LOCK", hl.dsp.window.fullscreen(), { locked = true })
+
 -- Resize
-hl.unbind(	"SUPER + plus")
-hl.bind(	"SUPER + plus", 		hl.dsp.window.resize({ x = 50, y = 0, relative = true }), { repeating = true })
+hl.unbind(	"SUPER + equal")
+hl.bind(	"SUPER + equal", 		hl.dsp.window.resize({ x = 100, y = 0, relative = true }), { repeating = true })
 hl.unbind(	variant .. " + equal")
-hl.bind(	variant .. " + equal", 	hl.dsp.window.resize({ x = 0, y = 50, relative = true }), { repeating = true })
+hl.bind(	variant .. " + equal", 	hl.dsp.window.resize({ x = 0, y = 100, relative = true }), { repeating = true })
 hl.unbind(	"SUPER + minus")
-hl.bind(	"SUPER + minus", 		hl.dsp.window.resize({ x = -50, y = 0, relative = true }), { repeating = true })
+hl.bind(	"SUPER + minus", 		hl.dsp.window.resize({ x = -100, y = 0, relative = true }), { repeating = true })
 hl.unbind(	variant .. " + minus")
-hl.bind(	variant .. " + minus", 	hl.dsp.window.resize({ x = 0, y = -50, relative = true }), { repeating = true })
--- Move To Workspace
-hl.unbind(launchHere .. " + up")
-hl.bind(launchHere .. " + up", hl.dsp.window.move({ workspace = "-1" }), { locked = true })
-hl.unbind(launchHere .. " + down")
-hl.bind(launchHere .. " + down", hl.dsp.window.move({ workspace = "+1" }), { locked = true })
+hl.bind(	variant .. " + minus", 	hl.dsp.window.resize({ x = 0, y = -100, relative = true }), { repeating = true })
+
+-- Navigate Between Workspaces
+hl.unbind( 	navToWorkspace .. " + up" )
+hl.bind(	navToWorkspace .. " + up", 	hl.dsp.focus( { workspace = "r-0" } ) )
+hl.unbind( 	navToWorkspace .. " + down" )
+hl.bind(	navToWorkspace .. " + down", hl.dsp.focus( { workspace = "r+0" } ) )
+
+hl.unbind( 	navToWorkspace .. " + left" )
+hl.bind(	navToWorkspace .. " + left", hl.dsp.focus( { monitor = "l" } ) )
+hl.unbind( 	navToWorkspace .. " + right" )
+hl.bind(	navToWorkspace .. " + right", hl.dsp.focus( { monitor = "r" } ) )
+
+
+-- Move Window To Workspace
+hl.unbind(	launchHere .. " + up")
+hl.bind(	launchHere .. " + up", hl.dsp.window.move( { workspace = "r-1" }), { locked = true } )
+hl.unbind(	launchHere .. " + down")
+hl.bind(	launchHere .. " + down", hl.dsp.window.move( { workspace = "r+1" } ), { locked = true } )
+hl.unbind(	launchHere .. " + left")
+hl.bind(	launchHere .. " + left", hl.dsp.window.move( { monitor = "l" } ), { locked = true } )
+hl.unbind(	launchHere .. " + right")
+hl.bind(	launchHere .. " + left", hl.dsp.window.move( { monitor = "r" } ), { locked = true } )
 -- Float
 -- hl.unbind("SYSREQ")
 -- hl.bind("SYS_RQ", hl.dsp.window.float(), { locked = true })
@@ -109,9 +147,9 @@ hl.bind("SUPER + E", hl.dsp.exec_cmd("~/.config/caelestia/scripts/hyprfocus.sh -
 
 -- Notetaking Apps
 hl.unbind("SUPER + O")
-hl.bind("SUPER + O", hl.dsp.exec_cmd("~/.config/caelestia/scripts/hyprfocus.sh --client \"obsidian\" --launcher \"obsidian\""), { release = true })
+hl.bind("SUPER + O", hl.dsp.exec_cmd("~/.config/caelestia/scripts/hyprfocus.sh --client \"md.obsidian.Obsidian\" --launcher \"obsidian\""), { release = true })
 hl.bind(launchHere .. " + O", hl.dsp.exec_cmd("app2unit -- obsidian"), { release = true })
-hl.bind(variant .. " + O", hl.dsp.exec_cmd("'~/.config/caelestia/scripts/hyprfocus.sh --client \"obsidian\" --launcher \"obsidian\""))
+hl.bind(variant .. " + O", hl.dsp.exec_cmd("'~/.config/caelestia/scripts/hyprfocus.sh --client \"md.obsidian.Obsidian\" --launcher \"obsidian\""))
 hl.bind(variantLaunchHere .. " + O", hl.dsp.exec_cmd("app2unit -- obsidian"), { release = true })
 
 -- Todo Apps

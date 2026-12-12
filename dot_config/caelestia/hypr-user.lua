@@ -15,7 +15,7 @@ hl.config({
     input = {
         kb_layout   = "gb",
         kb_options  = "caps:hyper, fkeys:basic_13-24",
-        kb_file     = "/home/adam/.config/hypr/keymap.xkb",
+        kb_file     = home .. "/.config/caelestia/keymap.xkb",
         repeat_delay = 500,
     },
 
@@ -49,13 +49,14 @@ hl.config({
     },
 })
 
--- Workspace rules for external monitors (use scrolling layout)
+-- Workspace rules for external monitors
 hl.workspace_rule({ workspace = "m:DP-1", layout = "scrolling" })
 hl.workspace_rule({ workspace = "m:DP-2", layout = "scrolling" })
 hl.workspace_rule({ workspace = "m:DP-3", layout = "scrolling" })
 hl.workspace_rule({ workspace = "m:DP-7", layout = "scrolling" })
 hl.workspace_rule({ workspace = "m:HDMI-A-1", layout = "scrolling" })
 hl.workspace_rule({ workspace = "3", layout = "scrolling" })
+
 
 -- Default monitor conf
 hl.monitor({
@@ -81,7 +82,12 @@ require("rules")
 require("keybinds")
 
 -- Vertical workspace swipe gesture
-hl.gesture({ fingers = vars.workspaceSwipeFingers, direction = "vertical", action = "workspace" })
+hl.gesture( {
+	fingers = vars.workspaceSwipeFingers,
+	direction = "vertical",
+	action = "workspace",
+	workspace_swipe_use_r = true,
+} )
 
 -- Per-app column width rules for Scrolling layout
 hl.window_rule({ match = { class = "codium|VSCodium|code" }, scrolling_width = 0.7 })

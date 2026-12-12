@@ -271,8 +271,6 @@ zstyle ':fzf-tab:complete:-command-:*' fzf-preview \
   || (out=$(which "$word") && echo $out) || echo "${(P)word}"'
 
 
-export PATH="$PATH:$HOME/.local/bin:/var/lib/snapd/snap/bin:/opt/resolve/bin"
-
 # Dynamically set Kitty background color based on Chezmoi host mapping
 set_kitty_bg() {
 {{- if has .chezmoi.hostname .root_hosts }}
@@ -289,3 +287,21 @@ autoload -Uz add-zsh-hook
 add-zsh-hook precmd set_kitty_bg
 # Trigger immediately on shell startup so su/subshells take effect before prompt
 set_kitty_bg
+
+eval "$(mise activate zsh)"
+
+source /home/adam/.local/share/leaf/completions/_leaf
+
+export PATH="$PATH:$HOME/.local/bin:/var/lib/snapd/snap/bin:/opt/resolve/bin"
+
+
+
+
+
+
+
+
+
+
+
+

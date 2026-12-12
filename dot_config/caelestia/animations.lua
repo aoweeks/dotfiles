@@ -8,11 +8,23 @@ hl.curve( "emphasizedDecel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1,
 hl.curve( "standard", { type = "bezier", points = { { 0.2, 0 }, { 0, 1 } } } )
 
 -- Override animation configs
-hl.animation( { leaf = "workspaces", enabled = true, speed = 9, bezier = "emphasizedDecel", style = "slidevert" } )
+hl.animation( {
+	leaf 	= "workspaces",
+	enabled = true,
+	speed 	= 2,
+	bezier 	= "emphasizedDecel",
+	style 	= "slidevert" } )
 hl.animation( {
     leaf    = "specialWorkspace",
     enabled = true,
-    speed   = 9,
+    speed   = 2,
     bezier  = "emphasizedDecel",
     style   = "slidefadevert -20%",
+} )
+
+hl.animation( {
+	leaf = "windowsMove",
+	enabled = true,
+	speed = 2,
+	bezier = "standard"
 } )

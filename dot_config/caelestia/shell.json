@@ -134,7 +134,7 @@
             "activeIndicator": true,
             "activeLabel": "󰮯",
             "activeTrail": false,
-            "capitalisation": "preserve",
+            "capitalisation": "Preserve",
             "label": "  ",
             "occupiedBg": false,
             "occupiedLabel": "󰮯",
@@ -175,12 +175,14 @@
             "criticalLevel": 3,
             "warnLevels": [
                 {
+                    "critical": false,
                     "icon": "battery_android_frame_2",
                     "level": 20,
                     "message": "You might want to plug in a charger",
                     "title": "Low battery"
                 },
                 {
+                    "critical": false,
                     "icon": "battery_android_frame_1",
                     "level": 10,
                     "message": "You should probably plug in a charger <b>now</b>",
@@ -404,6 +406,7 @@
     },
     "services": {
         "audioIncrement": 0.1,
+        "clockFormat": "TwentyFourHour",
         "defaultPlayer": "Spotify",
         "gpuType": "",
         "maxVolume": 1,
@@ -417,7 +420,8 @@
         "useFahrenheit": false,
         "useTwelveHourClock": false,
         "visualiserBars": 45,
-        "weatherLocation": ""
+        "weatherLocation": "",
+        "weatherUnits": "Celsius"
     },
     "session": {
         "commands": {
@@ -466,8 +470,18 @@
         "vpn": {
             "enabled": false,
             "provider": [
-                "netbird"
-            ]
+                {
+                    "connectCmd": [
+                    ],
+                    "disconnectCmd": [
+                    ],
+                    "displayName": "",
+                    "id": "vpn-mwumjkik-7q2qm",
+                    "interface": "",
+                    "name": ""
+                }
+            ],
+            "selectedProvider": "vpn-mwumjkik-7q2qm"
         }
     }
 }

@@ -2,14 +2,14 @@
 -- These get merged into the base variables table by hyprland.lua
 return {
     -- Apps
-    terminal                   = "rio",
+    terminal                   = "kitty",
     browser                    = "zen-browser",
     editor                     = "codium",
     fileExplorer               = "dolphin",
 
     -- Gaps
-    windowGapsOut              = 10,
-    windowGapsIn               = 5,
+    windowGapsOut              = 6,
+    windowGapsIn               = 3,
     singleWindowGapsOut        = 0,
 
     -- Touchpad
@@ -30,7 +30,7 @@ return {
 
     -- Window styling
     windowRounding             = 20,
-    windowBorderSize           = 2,
+    windowBorderSize           = 3,
     inactiveWindowBorderColour = "rgba(00000000)",
     activeWindowBorderColour   = "rgba(a7c080ee)",
     closingWindowBorderColour  = "rgba(e67e80ee)",

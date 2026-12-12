@@ -23,14 +23,23 @@
 --------------------------
 
 -- Fullscreen Apps (gaps only — border/shadow/opaque are window rule properties)
-hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 10, gaps_in = 10 })
-hl.workspace_rule({ workspace = "w[f1]", gaps_out = 10, gaps_in = 10 })
+hl.workspace_rule({ workspace = "w[f1]", gaps_out = 3, gaps_in = 3 })
 
 -- Apply visual overrides to fullscreen windows via window rules
-hl.window_rule({ match = { fullscreen = true }, border_size = 0, no_shadow = true, opaque = true })
+hl.window_rule({ match = { fullscreen = true }, border_size = 3, no_shadow = true, opaque = true })
 
--- External Monitor
-hl.workspace_rule({ workspace = "m[DP-1]", gaps_out = 16, gaps_in = 8 })
+-- External Monitors
+hl.workspace_rule( { workspace = "m[DP-1]", gaps_out = 8, gaps_in = 8 } )
+hl.workspace_rule( {
+	workspace 	= "name:hyprscreen",
+	monitor   	= "HYPRSCREEN",
+	gaps_out 	= 0,
+	gaps_in 	= 0,
+	default 	= true,
+	persistent  = false,
+	layout 		= "dwindle",
+} )
+
 
 -- Special Workspaces
 hl.workspace_rule({ workspace = "special:terminal", on_created_empty = "kitty --class dropdown-terminal" })
@@ -121,11 +130,3 @@ hl.window_rule({
     center    = true,
     size      = "1780 monitor_h*0.9",
 })
-
---------------------------
----- Lid Switch ----------
---------------------------
-
--- Lid switch binds (locked so they fire even when screen is locked)
--- Removed Lid Switch binds (now handled natively by monitors.lua)
-
