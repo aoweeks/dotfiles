@@ -4,7 +4,7 @@ local vars = require("variables")
 local launchHere        = "SUPER + ALT"
 local variant           = "SUPER + SHIFT"
 local variantLaunchHere = "SUPER + ALT + SHIFT"
-local navToWorkspace = "SUPER + CTRL"
+local navToWorkspace 	= "SUPER + CTRL"
 local hyper             = "SUPER + CTRL + ALT + SHIFT"
 
 
@@ -70,15 +70,52 @@ hl.unbind( 	navToWorkspace .. " + right" )
 hl.bind(	navToWorkspace .. " + right", hl.dsp.focus( { monitor = "r" } ) )
 
 
--- Move Window To Workspace
+local function adjacent_monitor( dir )
+    local cur = hl.get_active_monitor()
+    if not cur or ( dir ~= "l" and dir ~= "r" ) then return nil end
+
+    local sign = ( dir == "r" ) and 1 or -1
+    local function comes_first( a, b )
+        if a.x ~= b.x then
+            return ( a.x * sign ) < ( b.x * sign )
+        end
+        return math.abs( a.y - cur.y ) < math.abs( b.y - cur.y )
+    end
+
+    local nearest, wrap
+    for _, m in ipairs( hl.get_monitors() ) do
+        if not m.disabled then
+            if ( ( m.x - cur.x ) * sign > 0 ) and ( not nearest or comes_first( m, nearest ) ) then
+                nearest = m
+            end
+            if not wrap or comes_first( m, wrap ) then
+                wrap = m
+            end
+        end
+    end
+
+    return nearest or wrap
+end
+
+local function move_to_monitor( dir )
+    return function()
+        local cur = hl.get_active_monitor()
+        local target = adjacent_monitor( dir )
+        if target and cur and target.name ~= cur.name and hl.get_active_window() then
+            hl.dispatch( hl.dsp.window.move( { monitor = target } ) )
+        end
+    end
+end
+
+-- Move Window To Workspace / Monitor
 hl.unbind(	launchHere .. " + up")
-hl.bind(	launchHere .. " + up", hl.dsp.window.move( { workspace = "r-1" }), { locked = true } )
+hl.bind(	launchHere .. " + up", hl.dsp.window.move( { workspace = "r-1" } ), { locked = true } )
 hl.unbind(	launchHere .. " + down")
 hl.bind(	launchHere .. " + down", hl.dsp.window.move( { workspace = "r+1" } ), { locked = true } )
 hl.unbind(	launchHere .. " + left")
-hl.bind(	launchHere .. " + left", hl.dsp.window.move( { monitor = "l" } ), { locked = true } )
+hl.bind(	launchHere .. " + left", move_to_monitor("l"), { locked = true } )
 hl.unbind(	launchHere .. " + right")
-hl.bind(	launchHere .. " + left", hl.dsp.window.move( { monitor = "r" } ), { locked = true } )
+hl.bind(	launchHere .. " + right", move_to_monitor("r"), { locked = true } )
 -- Float
 -- hl.unbind("SYSREQ")
 -- hl.bind("SYS_RQ", hl.dsp.window.float(), { locked = true })
@@ -110,12 +147,80 @@ end
 hl.bind("F15", hl.dsp.exec_cmd("playerctl position 10+"))
 hl.bind("SHIFT + F15", hl.dsp.exec_cmd("playerctl position 30+"))
 
+-- Main Monitor Helpers (open special workspaces & Caelestia panels on main monitor regardless of focus)
+-- Pick monitor at x == 0 with lowest y (excluding HYPRSCREEN), falling back to lowest-y non-HYPRSCREEN active monitor.
+local function get_main_monitor()
+    local best_x0, best_any
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.name ~= "HYPRSCREEN" and not m.disabled then
+            if m.x == 0 and (not best_x0 or m.y < best_x0.y) then
+                best_x0 = m
+            end
+            if not best_any or m.y < best_any.y then
+                best_any = m
+            end
+        end
+    end
+    return best_x0 or best_any
+end
+
+local function focus_main_monitor()
+    local main = get_main_monitor()
+    if not main then return false end
+
+    local cur = hl.get_active_monitor()
+    if cur and cur.name == main.name then
+        return false
+    end
+
+    local prev_no_warps = hl.get_config("cursor:no_warps") == true
+    hl.config({ cursor = { no_warps = true } })
+    hl.dispatch(hl.dsp.focus({ monitor = main.name }))
+    hl.config({ cursor = { no_warps = prev_no_warps } })
+    return true
+end
+
+local function toggle_special_on_main(ws)
+    return function()
+        focus_main_monitor()
+        hl.dispatch(hl.dsp.exec_cmd("caelestia toggle " .. ws))
+    end
+end
+
+-- Quickshell updates Hypr.focusedMonitor asynchronously from Hyprland's focusedmon event;
+-- delay briefly only when focus moved so ShellState.forActive() resolves the main monitor.
+local function exec_on_main(cmd, immediate_fn)
+    return function()
+        if focus_main_monitor() then
+            hl.dispatch(hl.dsp.exec_cmd("sleep 0.05 && " .. cmd))
+        elseif immediate_fn then
+            immediate_fn()
+        else
+            hl.dispatch(hl.dsp.exec_cmd(cmd))
+        end
+    end
+end
+
+-- Caelestia Drawers & Panels
+hl.unbind("SUPER + SUPER_L")
+hl.bind("SUPER + SUPER_L", exec_on_main("caelestia shell drawers toggle launcher"), { release = true })
+hl.unbind(vars.kbSession)
+hl.bind(vars.kbSession, exec_on_main("caelestia shell drawers toggle session"))
+hl.unbind(vars.kbShowSidebar)
+hl.bind(vars.kbShowSidebar, exec_on_main("caelestia shell drawers toggle sidebar"))
+hl.unbind(vars.kbShowPanels)
+hl.bind(vars.kbShowPanels, exec_on_main(
+    "hyprctl eval \"hl.dispatch(hl.dsp.global('caelestia:showall'))\"",
+    function() hl.dispatch(hl.dsp.global("caelestia:showall")) end
+))
+
 -- Terminals
 hl.unbind("SUPER + T")
-hl.bind("SUPER + T", hl.dsp.exec_cmd("~/.config/caelestia/scripts/hyprfocus.sh --client \"kitty\" --launcher \"kitty\""), { release = true })
-hl.bind(launchHere .. " + T", hl.dsp.exec_cmd("app2unit -- kitty"), { release = true })
+hl.bind("SUPER + T", hl.dsp.exec_cmd("~/.config/caelestia/scripts/hyprfocus.sh --client \"kitty\" --launcher \"kitty\""))
+hl.bind(launchHere .. " + T", hl.dsp.exec_cmd("app2unit -- kitty"))
+
 hl.unbind("PAUSE")
-hl.bind("PAUSE", hl.dsp.exec_cmd("caelestia toggle terminal"))
+hl.bind("PAUSE", toggle_special_on_main("terminal"))
 
 -- Game Engines
 hl.unbind("SUPER + G")
@@ -137,11 +242,11 @@ hl.bind(variantLaunchHere .. " + W", hl.dsp.exec_cmd("app2unit -- vivaldi"), { r
 
 -- Audio Apps
 hl.unbind("SUPER + A")
-hl.bind("SUPER + A", hl.dsp.exec_cmd("caelestia toggle audio"), { release = true })
+hl.bind("SUPER + A", toggle_special_on_main("audio"), { release = true })
 
 -- Communication Apps
 hl.unbind("SUPER + M")
-hl.bind("SUPER + M", hl.dsp.exec_cmd("caelestia toggle communication"), { release = true })
+hl.bind("SUPER + M", toggle_special_on_main("communication"), { release = true })
 hl.unbind("SUPER + E")
 hl.bind("SUPER + E", hl.dsp.exec_cmd("~/.config/caelestia/scripts/hyprfocus.sh --client \"thunderbird\" --launcher \"thunderbird\""))
 
@@ -154,7 +259,7 @@ hl.bind(variantLaunchHere .. " + O", hl.dsp.exec_cmd("app2unit -- obsidian"), { 
 
 -- Todo Apps
 hl.unbind("SUPER + S")
-hl.bind("SUPER + S", hl.dsp.exec_cmd("caelestia toggle todo"), { release = true })
+hl.bind("SUPER + S", toggle_special_on_main("todo"), { release = true })
 
 -- Writing Apps
 hl.unbind("SUPER + P")
@@ -187,7 +292,11 @@ hl.bind(variant .. " + D", hl.dsp.exec_cmd(
     '~/.config/caelestia/scripts/hyprfocus.sh --client "clone" --launcher "kitty -e --class clone blightmud -c discworld.starturtle.net:4242"'
 ), { release = true })
 hl.unbind("SUPER + F")
-hl.bind("SUPER + F", hl.dsp.exec_cmd("caelestia toggle ftp"), { release = true })
+hl.bind("SUPER + F", toggle_special_on_main("ftp"), { release = true })
+
+-- System Monitor special workspace (override base hyprland/keybinds.lua)
+hl.unbind(vars.kbSystemMonitorWs)
+hl.bind(vars.kbSystemMonitorWs, toggle_special_on_main("sysmon"))
 
 -- ── Safe close (double Super+Q to close) ────────────────────────────────────
 local safe_close_script = os.getenv("HOME") .. "/.config/caelestia/scripts/safe-close.sh"

@@ -7,6 +7,11 @@ BUILDIN_DISPLAY_NAME="eDP-1"
 
 echo "$(date '+%H:%M:%S') manage_monitors.sh called with: $1" >> "$LOG"
 
+get_external_monitors() {
+    hyprctl monitors -j | jq -r --arg builtin "$BUILDIN_DISPLAY_NAME" \
+        '.[] | select(.name != $builtin and .name != "HYPRSCREEN") | .name'
+}
+
 start_suspend() {
     echo "$(date '+%H:%M:%S') Starting 2-minute suspend timer" >> "$LOG"
     (
@@ -14,7 +19,7 @@ start_suspend() {
         # Check if lid is still closed
         if grep -q "closed" /proc/acpi/button/lid/*/state 2>/dev/null; then
             # Check if external monitor is still missing
-            external_count=$(hyprctl monitors -j | jq '[.[] | select(.name != "'"$BUILDIN_DISPLAY_NAME"'")] | length')
+            external_count=$(get_external_monitors | wc -l)
             if [ "$external_count" -eq 0 ]; then
                 # Check if on battery
                 if ! acpi -a | grep -q 'on-line'; then
@@ -37,10 +42,9 @@ migrate_windows() {
 
 case "$1" in
     "lid_close")
-        # Check if an external monitor is connected
-        external_count=$(hyprctl monitors -j | jq '[.[] | select(.name != "'"$BUILDIN_DISPLAY_NAME"'")] | length')
-        if [ "$external_count" -gt 0 ]; then
-            external_mon=$(hyprctl monitors -j | jq -r '.[] | select(.name != "'"$BUILDIN_DISPLAY_NAME"'") | .name' | head -n 1)
+        # Check if an external monitor is connected (excluding HYPRSCREEN)
+        external_mon=$(get_external_monitors | head -n 1)
+        if [ -n "$external_mon" ]; then
             hyprctl eval "caelestia_migrate_workspaces('$external_mon'); caelestia_focus_monitor('$external_mon')"
         else
             start_suspend &
@@ -70,9 +74,9 @@ case "$1" in
         ;;
         
     "monitor_connected")
-        # If lid is closed, migrate windows to new monitor
+        # If lid is closed, migrate windows to new monitor (excluding HYPRSCREEN)
         if grep -q "closed" /proc/acpi/button/lid/*/state 2>/dev/null; then
-            external_mon=$(hyprctl monitors -j | jq -r '.[] | select(.name != "'"$BUILDIN_DISPLAY_NAME"'") | .name' | head -n 1)
+            external_mon=$(get_external_monitors | head -n 1)
             if [ -n "$external_mon" ]; then
                 hyprctl eval "caelestia_dpms_on('$external_mon')"
                 # Wait for monitor to initialize fully before migrating

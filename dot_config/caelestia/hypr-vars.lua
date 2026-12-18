@@ -9,8 +9,8 @@ return {
 
     -- Gaps
     windowGapsOut              = 6,
-    windowGapsIn               = 3,
-    singleWindowGapsOut        = 0,
+    windowGapsIn               = 2,
+    singleWindowGapsOut        = 6,
 
     -- Touchpad
     workspaceSwipeFingers      = 3,
@@ -29,7 +29,7 @@ return {
     shadowColour               = "rgba(00000088)",
 
     -- Window styling
-    windowRounding             = 20,
+    windowRounding             = 25,
     windowBorderSize           = 3,
     inactiveWindowBorderColour = "rgba(00000000)",
     activeWindowBorderColour   = "rgba(a7c080ee)",

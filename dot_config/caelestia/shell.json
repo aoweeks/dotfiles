@@ -101,6 +101,9 @@
                 "id": "power"
             }
         ],
+        "excludedScreens": [
+            "HYPRSCREEN"
+        ],
         "persistent": true,
         "popouts": {
             "activeWindow": true,

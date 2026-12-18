@@ -5,7 +5,7 @@
 )
 
 (defsrc
-  caps lmet lsft ralt f23 up down left rght bspc del
+  caps lmet lsft lalt ralt f23 up down left rght bspc del
 )
 
 (defvirtualkeys
@@ -13,8 +13,9 @@
 )
 
 (defalias
-  cap (tap-hold 200 200 pause lmet)
-  lsf (tap-hold 200 200 slck lsft)
+  cap (tap-hold 200 200 M-t 	rmet)
+  lsf (tap-hold 200 200 slck 	lsft)
+  lal (tap-hold 200 200 pause 	lalt)
   rag (tap-hold 200 200 C-S-esc ralt)
   sup (multi f13 (on-release tap-vkey slow_release))
   cop (tap-hold 200 200 lmet (multi lctl lsft lalt lmet))
@@ -25,5 +26,5 @@
 )
 
 (deflayer default
-  @cap @sup @lsf @rag _ f18 f19 f20 f21 f22 f24
+  @cap @sup @lsf @lal @rag _ f18 f19 f20 f21 f22 f24
 )
